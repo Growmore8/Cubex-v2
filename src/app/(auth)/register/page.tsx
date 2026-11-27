@@ -5,27 +5,45 @@ import PasswordInput from "@/components/ui/PasswordInput";
 import CountrySelect from "@/components/ui/CountrySelect";
 
 const DIAL_CODES = [
-  { code: "LK", dial: "+94" },
-  { code: "US", dial: "+1" },
-  { code: "GB", dial: "+44" },
-  { code: "IN", dial: "+91" },
-  { code: "AU", dial: "+61" },
-  { code: "CA", dial: "+1" },
-  { code: "SG", dial: "+65" },
-  { code: "AE", dial: "+971" },
-  { code: "ZA", dial: "+27" },
-  { code: "NG", dial: "+234" },
-  { code: "KE", dial: "+254" },
-  { code: "PK", dial: "+92" },
-  { code: "BD", dial: "+880" },
-  { code: "MY", dial: "+60" },
-  { code: "PH", dial: "+63" },
-  { code: "ID", dial: "+62" },
-  { code: "TH", dial: "+66" },
-  { code: "VN", dial: "+84" },
-  { code: "EG", dial: "+20" },
-  { code: "GH", dial: "+233" },
-];
+  { code: "AF", dial: "+93" }, { code: "AL", dial: "+355" }, { code: "DZ", dial: "+213" },
+  { code: "AO", dial: "+244" }, { code: "AR", dial: "+54" }, { code: "AM", dial: "+374" },
+  { code: "AU", dial: "+61" }, { code: "AT", dial: "+43" }, { code: "AZ", dial: "+994" },
+  { code: "BH", dial: "+973" }, { code: "BD", dial: "+880" }, { code: "BY", dial: "+375" },
+  { code: "BE", dial: "+32" }, { code: "BO", dial: "+591" }, { code: "BA", dial: "+387" },
+  { code: "BW", dial: "+267" }, { code: "BR", dial: "+55" }, { code: "BG", dial: "+359" },
+  { code: "KH", dial: "+855" }, { code: "CM", dial: "+237" }, { code: "CA", dial: "+1" },
+  { code: "CL", dial: "+56" }, { code: "CN", dial: "+86" }, { code: "CO", dial: "+57" },
+  { code: "CG", dial: "+242" }, { code: "HR", dial: "+385" }, { code: "CU", dial: "+53" },
+  { code: "CY", dial: "+357" }, { code: "CZ", dial: "+420" }, { code: "DK", dial: "+45" },
+  { code: "EC", dial: "+593" }, { code: "EG", dial: "+20" }, { code: "ET", dial: "+251" },
+  { code: "FI", dial: "+358" }, { code: "FR", dial: "+33" }, { code: "GE", dial: "+995" },
+  { code: "DE", dial: "+49" }, { code: "GH", dial: "+233" }, { code: "GR", dial: "+30" },
+  { code: "GT", dial: "+502" }, { code: "HK", dial: "+852" }, { code: "HU", dial: "+36" },
+  { code: "IN", dial: "+91" }, { code: "ID", dial: "+62" }, { code: "IR", dial: "+98" },
+  { code: "IQ", dial: "+964" }, { code: "IE", dial: "+353" }, { code: "IL", dial: "+972" },
+  { code: "IT", dial: "+39" }, { code: "JP", dial: "+81" }, { code: "JO", dial: "+962" },
+  { code: "KZ", dial: "+7" }, { code: "KE", dial: "+254" }, { code: "KW", dial: "+965" },
+  { code: "KG", dial: "+996" }, { code: "LB", dial: "+961" }, { code: "LY", dial: "+218" },
+  { code: "LT", dial: "+370" }, { code: "MY", dial: "+60" }, { code: "MX", dial: "+52" },
+  { code: "MD", dial: "+373" }, { code: "MA", dial: "+212" }, { code: "MZ", dial: "+258" },
+  { code: "MM", dial: "+95" }, { code: "NP", dial: "+977" }, { code: "NL", dial: "+31" },
+  { code: "NZ", dial: "+64" }, { code: "NG", dial: "+234" }, { code: "NO", dial: "+47" },
+  { code: "OM", dial: "+968" }, { code: "PK", dial: "+92" }, { code: "PS", dial: "+970" },
+  { code: "PA", dial: "+507" }, { code: "PE", dial: "+51" }, { code: "PH", dial: "+63" },
+  { code: "PL", dial: "+48" }, { code: "PT", dial: "+351" }, { code: "QA", dial: "+974" },
+  { code: "RO", dial: "+40" }, { code: "RU", dial: "+7" }, { code: "RW", dial: "+250" },
+  { code: "SA", dial: "+966" }, { code: "SN", dial: "+221" }, { code: "RS", dial: "+381" },
+  { code: "SG", dial: "+65" }, { code: "SK", dial: "+421" }, { code: "SI", dial: "+386" },
+  { code: "SO", dial: "+252" }, { code: "ZA", dial: "+27" }, { code: "KR", dial: "+82" },
+  { code: "ES", dial: "+34" }, { code: "LK", dial: "+94" }, { code: "SD", dial: "+249" },
+  { code: "SE", dial: "+46" }, { code: "CH", dial: "+41" }, { code: "SY", dial: "+963" },
+  { code: "TW", dial: "+886" }, { code: "TZ", dial: "+255" }, { code: "TH", dial: "+66" },
+  { code: "TN", dial: "+216" }, { code: "TR", dial: "+90" }, { code: "UG", dial: "+256" },
+  { code: "UA", dial: "+380" }, { code: "AE", dial: "+971" }, { code: "GB", dial: "+44" },
+  { code: "US", dial: "+1" }, { code: "UY", dial: "+598" }, { code: "UZ", dial: "+998" },
+  { code: "VE", dial: "+58" }, { code: "VN", dial: "+84" }, { code: "YE", dial: "+967" },
+  { code: "ZM", dial: "+260" }, { code: "ZW", dial: "+263" },
+].sort((a, b) => a.code.localeCompare(b.code));
 
 const inputStyle: React.CSSProperties = {
   borderColor: "var(--border)",
@@ -40,7 +58,7 @@ function RegisterForm() {
   const [type, setType] = useState<"DEMO" | "LIVE">(searchParams.get("type") === "LIVE" ? "LIVE" : "DEMO");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [dialCode, setDialCode] = useState("LK");
+  const [dialCode, setDialCode] = useState("US");
   const [phone, setPhone] = useState("");
   const [country, setCountry] = useState("");
   const [password, setPassword] = useState("");
@@ -51,6 +69,19 @@ function RegisterForm() {
   const [loading, setLoading] = useState(false);
   const [googleOn, setGoogleOn] = useState(false);
   useEffect(() => { fetch("/api/public/brand").then((r) => r.json()).then((d) => { if (d.ok) setGoogleOn(!!d.googleEnabled); }).catch(() => {}); }, []);
+
+  // Auto-detect country from IP on first load; skip if user already interacted
+  useEffect(() => {
+    fetch("https://ipapi.co/json/")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.country_code && DIAL_CODES.find((dc) => dc.code === d.country_code)) {
+          setDialCode(d.country_code);
+        }
+        if (d.country_name) setCountry(d.country_name);
+      })
+      .catch(() => {});
+  }, []);
 
   // Email verification state — persisted to sessionStorage so page refresh doesn't close the OTP screen
   const [verifyEmail, setVerifyEmailState] = useState("");
