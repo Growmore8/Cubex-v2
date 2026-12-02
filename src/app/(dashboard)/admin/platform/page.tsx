@@ -3773,17 +3773,17 @@ const [selAcc, setSelAcc] = useState<any>(null);
                 #{tradeDeleteBox.h.ticket} · {tradeDeleteBox.h.symbol} · {tradeDeleteBox.h.side} · {tradeDeleteBox.h.lots} lots
               </div>
             </div>
-            <div className="flex flex-col gap-2">
-              <button onClick={() => doRestoreTrade(tradeDeleteBox.h)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold text-white" style={{ background: BUY }}>
-                <i className="fa-solid fa-rotate-left" /> Restore to Open Trades
-                <span className="ml-auto text-[10px] opacity-70">PnL reversed · trade reopened</span>
+            <div className="flex gap-2">
+              <button onClick={() => doRestoreTrade(tradeDeleteBox.h)} className="flex flex-1 flex-col items-center gap-1 rounded-lg px-3 py-2.5 text-xs font-semibold text-white" style={{ background: BUY }}>
+                <i className="fa-solid fa-rotate-left" /> Restore to Open
+                <span className="text-[9px] opacity-70">PnL reversed · reopened</span>
               </button>
-              <button onClick={() => doDeleteTrade(tradeDeleteBox.h)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold text-white" style={{ background: SELL }}>
+              <button onClick={() => { const h = tradeDeleteBox.h; setTradeDeleteBox(null); askDelete("Delete this trade permanently? Balance will be reversed.", async () => { await doDeleteTrade(h); }); }} className="flex flex-1 flex-col items-center gap-1 rounded-lg px-3 py-2.5 text-xs font-semibold text-white" style={{ background: SELL }}>
                 <i className="fa-solid fa-trash" /> Delete Permanently
-                <span className="ml-auto text-[10px] opacity-70">PnL reversed · removed forever</span>
+                <span className="text-[9px] opacity-70">PnL reversed · removed forever</span>
               </button>
-              <button onClick={() => setTradeDeleteBox(null)} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs text-center" style={{ color: "var(--muted)" }}>Cancel</button>
             </div>
+            <button onClick={() => setTradeDeleteBox(null)} className="mt-2 w-full rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs text-center" style={{ color: "var(--muted)" }}>Cancel</button>
           </div>
         </div>
       )}
