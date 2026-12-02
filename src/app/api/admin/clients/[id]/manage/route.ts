@@ -111,22 +111,36 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         break;
       }
       case "reconcile": {
-        // Recompute the account's realized P/L from the surviving records:
-        // sum of closed-trade P/L + sum of manual P/L (PNL_ADJUST) rows. This
-        // removes orphaned amounts left when a manual P/L was deleted on a build
-        // that didn't reverse the balance. Deposits/credit/bonus are untouched.
-        const [tAgg, fins] = await Promise.all([
+        // Recompute ALL balance fields from the surviving financial history records
+        // so corrupted values (e.g. negative bonus from a buggy delete) are fixed.
+        const [tAgg, allFins] = await Promise.all([
           prisma.tradeHistory.aggregate({ where: { accountId: acc.id }, _sum: { pnl: true } }),
-          prisma.financialHistory.findMany({ where: { accountId: acc.id, type: "PNL_ADJUST" as any }, select: { amount: true } }),
+          prisma.financialHistory.findMany({ where: { accountId: acc.id }, select: { type: true, amount: true } }),
         ]);
+        const sumOf = (types: string[]) => allFins.filter((f: any) => types.includes(f.type)).reduce((s: number, f: any) => s + Math.abs(Number(f.amount)), 0);
         const tradePnl = Number(tAgg._sum.pnl || 0);
-        const manualPnl = fins.reduce((sum, f) => sum + Number(f.amount), 0);
-        const after = tradePnl + manualPnl;
-        const before = Number(acc.pnl);
-        await prisma.account.update({ where: { id: acc.id }, data: { pnl: new Prisma.Decimal(after) } });
-        await audit(tenantId, "client.reconcile", `${acc.login} pnl ${before} -> ${after} (trades ${tradePnl} + manual ${manualPnl})`, actor);
+        const manualPnl = allFins.filter((f: any) => f.type === "PNL_ADJUST").reduce((s: number, f: any) => s + Number(f.amount), 0);
+        const newPnl = tradePnl + manualPnl;
+        const newDeposit = sumOf(["DEPOSIT", "TRANSFER_IN"]);
+        const newWithdrawal = sumOf(["WITHDRAWAL", "TRANSFER_OUT"]);
+        const newCredit = Math.max(0, sumOf(["CREDIT_IN"]) - sumOf(["CREDIT_OUT"]));
+        const newBonus = Math.max(0, sumOf(["BONUS", "REFERRAL"]) - sumOf(["BONUS_OUT"]));
+        const newInsurance = Math.max(0, sumOf(["INSURANCE"]) - sumOf(["INSURANCE_OUT"]));
+        const before = { pnl: Number(acc.pnl), deposit: Number(acc.deposit), withdrawal: Number(acc.withdrawal), credit: Number(acc.credit), bonus: Number(acc.bonus), insurance: Number((acc as any).insurance || 0) };
+        await prisma.account.update({
+          where: { id: acc.id },
+          data: {
+            pnl: new Prisma.Decimal(newPnl),
+            deposit: new Prisma.Decimal(newDeposit),
+            withdrawal: new Prisma.Decimal(newWithdrawal),
+            credit: new Prisma.Decimal(newCredit),
+            bonus: new Prisma.Decimal(newBonus),
+            insurance: new Prisma.Decimal(newInsurance),
+          },
+        });
+        await audit(tenantId, "client.reconcile", `${acc.login} full recalc: bonus ${before.bonus}->${newBonus} credit ${before.credit}->${newCredit} pnl ${before.pnl}->${newPnl}`, actor);
         try { emitRefresh(); } catch {}
-        return NextResponse.json({ ok: true, before, after, delta: after - before });
+        return NextResponse.json({ ok: true, before, after: { pnl: newPnl, deposit: newDeposit, withdrawal: newWithdrawal, credit: newCredit, bonus: newBonus, insurance: newInsurance } });
       }
       case "transfer": {
         const amt = Number(b.amount);
