@@ -154,7 +154,7 @@ export async function GET(req: Request) {
     try {
       await prisma.$transaction([
         prisma.account.update({ where: { id: account.id }, data: { bonus: new Prisma.Decimal(0) } }),
-        prisma.financialHistory.create({ data: { accountId: account.id, type: "BONUS", amount: new Prisma.Decimal(-bonusAmt), description: "Bonus expired", mode: "REALTIME", createdBy: "system" } }),
+        prisma.financialHistory.create({ data: { accountId: account.id, type: "BONUS_OUT" as any, amount: new Prisma.Decimal(bonusAmt), description: "Bonus expired", mode: "REALTIME", createdBy: "system" } }),
       ]);
       await audit(s.tenantId!, "bonus.expire", account.login + " bonus expired $" + bonusAmt, "system");
       // Refresh account after bonus deduction
