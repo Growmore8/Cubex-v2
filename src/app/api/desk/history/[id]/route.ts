@@ -12,7 +12,9 @@ const FIN: Record<string, { col: string; sign: number }> = {
   CREDIT_IN: { col: "credit", sign: 1 },
   CREDIT_OUT: { col: "credit", sign: -1 },
   BONUS: { col: "bonus", sign: 1 },
+  BONUS_OUT: { col: "bonus", sign: -1 },
   INSURANCE: { col: "insurance", sign: 1 },
+  INSURANCE_OUT: { col: "insurance", sign: -1 },
   TRANSFER_IN: { col: "deposit", sign: 1 },
   TRANSFER_OUT: { col: "withdrawal", sign: 1 },
 };

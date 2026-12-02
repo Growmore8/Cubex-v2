@@ -61,7 +61,7 @@ export async function listHistory(s: any, accountId?: string) {
     openedAt: h.openedAt, closedAt: h.closedAt, at: h.closedAt,
     commission: Number((h as any).commission ?? 0), swap: Number((h as any).swap ?? 0), comment: (h as any).comment || null,
   }));
-  const NEG = new Set(["WITHDRAWAL", "CREDIT_OUT", "TRANSFER_OUT"]);
+  const NEG = new Set(["WITHDRAWAL", "CREDIT_OUT", "TRANSFER_OUT", "BONUS_OUT", "INSURANCE_OUT"]);
   const finRows = fins.map((f: any) => {
     const raw = Number(f.amount);
     const amt = Math.abs(raw);
