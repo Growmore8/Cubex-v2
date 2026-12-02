@@ -26,22 +26,51 @@ function parseId(raw: string): { kind: "TRADE" | "FIN"; id: bigint } | null {
   return null;
 }
 
-export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const s = await requireAdminOrManager();
   if (!s) return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
   try {
     const p = parseId(id);
     if (!p) throw new Error("Bad id");
+    const restore = new URL(req.url).searchParams.get("restore") === "1";
     await assertCan(s, p.kind === "TRADE" ? "deleteTrades" : "deleteFinancial");
     if (p.kind === "TRADE") {
       const row = await prisma.tradeHistory.findFirst({ where: { id: p.id, account: { tenantId: s.tenantId! } } });
       if (!row) throw new Error("Trade history not found");
-      await prisma.$transaction([
-        prisma.account.update({ where: { id: row.accountId }, data: { pnl: { decrement: row.pnl } } }),
-        prisma.tradeHistory.delete({ where: { id: p.id } }),
-      ]);
-      await audit(s.tenantId!, "history.deleteTrade", "#" + row.ticket.toString(), s.email);
+      if (restore) {
+        // Check if ticket already exists as an open trade
+        const clash = await prisma.trade.findUnique({ where: { ticket: row.ticket } });
+        // Use original ticket unless it's taken (edge case); in that case skip restore with error
+        if (clash) throw new Error("Ticket #" + row.ticket.toString() + " is already open — cannot restore");
+        await prisma.$transaction([
+          prisma.trade.create({
+            data: {
+              ticket: row.ticket,
+              accountId: row.accountId,
+              symbol: row.symbol,
+              type: row.side as any,
+              lots: row.lots,
+              openPrice: row.openPrice,
+              sl: row.sl,
+              tp: row.tp,
+              commission: (row as any).commission ?? 0,
+              swap: (row as any).swap ?? 0,
+              comment: (row as any).comment || null,
+              openedAt: row.openedAt,
+            },
+          }),
+          prisma.account.update({ where: { id: row.accountId }, data: { pnl: { decrement: row.pnl } } }),
+          prisma.tradeHistory.delete({ where: { id: p.id } }),
+        ]);
+        await audit(s.tenantId!, "history.restoreTrade", "#" + row.ticket.toString(), s.email);
+      } else {
+        await prisma.$transaction([
+          prisma.account.update({ where: { id: row.accountId }, data: { pnl: { decrement: row.pnl } } }),
+          prisma.tradeHistory.delete({ where: { id: p.id } }),
+        ]);
+        await audit(s.tenantId!, "history.deleteTrade", "#" + row.ticket.toString(), s.email);
+      }
     } else {
       const row = await prisma.financialHistory.findFirst({ where: { id: p.id, account: { tenantId: s.tenantId! } } });
       if (!row) throw new Error("Financial history not found");

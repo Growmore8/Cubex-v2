@@ -175,6 +175,7 @@ const [selAcc, setSelAcc] = useState<any>(null);
   const [toasts, setToasts] = useState<any[]>([]);
   const [confirmBox, setConfirmBox] = useState<{ msg: string; danger?: boolean; onYes: () => void; requireWord?: string } | null>(null);
   const [confirmInput, setConfirmInput] = useState("");
+  const [tradeDeleteBox, setTradeDeleteBox] = useState<{ h: any } | null>(null);
   function askConfirm(msg: string, onYes: () => void, danger = true) { setConfirmInput(""); setConfirmBox({ msg, danger, onYes }); }
   // Safe-delete: requires typing a random word before the action runs.
   function askDelete(msg: string, onYes: () => void) { setConfirmInput(""); setConfirmBox({ msg, danger: true, onYes, requireWord: randomConfirmWord() }); }
@@ -685,11 +686,27 @@ const [selAcc, setSelAcc] = useState<any>(null);
     });
   }
   function delHist(h: any) {
-    askDelete("Delete this history row? Balance will be reversed.", async () => {
-      const r = await fetch("/api/desk/history/" + h.id, { method: "DELETE" }).then((x) => x.json()).catch(() => ({ ok: false }));
-      if (!r.ok) { setErr(r.error || "Delete failed"); return; }
-      loadAll(); loadAccHistory();
-    });
+    if (h.kind === "TRADE") {
+      setTradeDeleteBox({ h });
+    } else {
+      askDelete("Delete this history row? Balance will be reversed.", async () => {
+        const r = await fetch("/api/desk/history/" + h.id, { method: "DELETE" }).then((x) => x.json()).catch(() => ({ ok: false }));
+        if (!r.ok) { setErr(r.error || "Delete failed"); return; }
+        loadAll(); loadAccHistory();
+      });
+    }
+  }
+  async function doRestoreTrade(h: any) {
+    setTradeDeleteBox(null);
+    const r = await fetch("/api/desk/history/" + h.id + "?restore=1", { method: "DELETE" }).then((x) => x.json()).catch(() => ({ ok: false }));
+    if (!r.ok) { setErr(r.error || "Restore failed"); return; }
+    loadAll(); loadAccHistory();
+  }
+  async function doDeleteTrade(h: any) {
+    setTradeDeleteBox(null);
+    const r = await fetch("/api/desk/history/" + h.id, { method: "DELETE" }).then((x) => x.json()).catch(() => ({ ok: false }));
+    if (!r.ok) { setErr(r.error || "Delete failed"); return; }
+    loadAll(); loadAccHistory();
   }
   function delHistBulk() {
     const ids = Object.keys(histSel).filter((k) => histSel[k]);
@@ -3744,6 +3761,33 @@ const [selAcc, setSelAcc] = useState<any>(null);
           </div>
         </div>
       ); })()}
+      {tradeDeleteBox && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center" style={{ background: "rgba(0,0,0,0.55)" }}>
+          <div className="ui-pop desk-modal w-[400px] rounded-xl border p-5" style={{ background: "var(--panel)", borderColor: "var(--border)", color: "var(--text)" }} onClick={(e) => e.stopPropagation()}>
+            <div className="mb-1 flex items-center gap-2 text-sm font-semibold" style={{ color: SELL }}>
+              <i className="fa-solid fa-triangle-exclamation" /> Delete History Trade
+            </div>
+            <div className="mb-4 text-[11px]" style={{ color: "var(--muted)" }}>
+              Choose what to do with this closed trade:
+              <div className="mt-2 rounded-lg border px-3 py-2 text-[12px]" style={{ borderColor: "var(--border)", color: "var(--text)" }}>
+                #{tradeDeleteBox.h.ticket} · {tradeDeleteBox.h.symbol} · {tradeDeleteBox.h.side} · {tradeDeleteBox.h.lots} lots
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <button onClick={() => doRestoreTrade(tradeDeleteBox.h)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold text-white" style={{ background: BUY }}>
+                <i className="fa-solid fa-rotate-left" /> Restore to Open Trades
+                <span className="ml-auto text-[10px] opacity-70">PnL reversed · trade reopened</span>
+              </button>
+              <button onClick={() => doDeleteTrade(tradeDeleteBox.h)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold text-white" style={{ background: SELL }}>
+                <i className="fa-solid fa-trash" /> Delete Permanently
+                <span className="ml-auto text-[10px] opacity-70">PnL reversed · removed forever</span>
+              </button>
+              <button onClick={() => setTradeDeleteBox(null)} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs text-center" style={{ color: "var(--muted)" }}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {confirmBox && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center" style={{ background: "rgba(0,0,0,0.55)" }}>
           <div className="ui-pop desk-modal w-[420px] rounded-xl border p-5" style={{ background: "var(--panel)", borderColor: "var(--border)", color: "var(--text)" }} onClick={(e) => e.stopPropagation()}>
