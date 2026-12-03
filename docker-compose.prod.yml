@@ -15,7 +15,6 @@ services:
       DOMAIN: ${DOMAIN}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ../landing-page:/srv/landing:ro   # separate landing repo, cloned OUTSIDE this project (e.g. /opt/landing-page)
       - caddy-data:/data      # cached certs + ACME account (persist this!)
       - caddy-config:/config
     depends_on: [app]
