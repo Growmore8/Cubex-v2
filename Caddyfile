@@ -20,9 +20,10 @@
 	}
 }
 
-# --- Apex + www redirect to trade subdomain (marketing page placeholder) ---
+# --- Marketing / landing page on the apex + www ---
 {$DOMAIN}, www.{$DOMAIN} {
-	redir https://trade.{$DOMAIN}{uri} permanent
+	encode gzip
+	reverse_proxy landing:3000
 }
 
 # --- Platform ; automatic TLS ---

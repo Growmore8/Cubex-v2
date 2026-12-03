@@ -17,8 +17,21 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data      # cached certs + ACME account (persist this!)
       - caddy-config:/config
-    depends_on: [app]
+    depends_on: [app, landing]
     networks: [web]
+
+  # --- Marketing / landing page (cubex-enterprises.com) ---
+  # Clone https://github.com/Growmore8/landing-page to /opt/landing-page on the host.
+  landing:
+    build:
+      context: ../landing-page
+    image: cubex-landing:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    networks: [web]
+    mem_limit: 512m
 
   app:
     build:
