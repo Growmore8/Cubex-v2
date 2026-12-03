@@ -37,6 +37,7 @@ COPY --from=build /app/next.config.js ./next.config.js
 COPY --from=build /app/package.json ./package.json
 # seed/utility scripts (used once after first deploy)
 COPY --from=build /app/seed-symbols.mjs ./seed-symbols.mjs
+COPY --from=build /app/scripts ./scripts
 RUN mkdir -p /app/uploads
 EXPOSE 3000
 # Sync the DB schema to match prisma/schema.prisma on every start (additive `db push`,
