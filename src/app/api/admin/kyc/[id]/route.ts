@@ -34,8 +34,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const rec = await prisma.kycDocument.findUnique({ where: { id: id }, include: { account: true } });
     if (!rec) throw new Error("KYC document not found");
     if (rec.account.tenantId !== s.tenantId) throw new Error("Forbidden");
-    // Cannot verify a document without its back side
-    if (b.action === "approve" && !rec.backUrl) throw new Error("Cannot verify — back side of the document is missing");
     if (b.action === "reject" && !String(b.note || "").trim()) throw new Error("A rejection reason is required");
     const status = b.action === "approve" ? "APPROVED" : "REJECTED";
     await prisma.kycDocument.update({ where: { id: rec.id }, data: { status: status as any, note: b.note || rec.note } });
