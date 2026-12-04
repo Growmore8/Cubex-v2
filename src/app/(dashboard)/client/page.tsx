@@ -53,7 +53,7 @@ export default function ClientTerminal() {
   useEffect(() => { const t = localStorage.getItem("cubex-theme"); if (t === "light" || t === "dark") setTheme(t); }, []);
   useEffect(() => {
     const vars = theme === "dark" ? DARK : LIGHT;
-    Object.entries(vars).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+    Object.entries(vars).forEach(([k, v]) => document.documentElement.style.setProperty(k, v as string));
   }, [theme]);
   function toggleTheme() { setTheme((t) => { const n = t === "dark" ? "light" : "dark"; localStorage.setItem("cubex-theme", n); return n; }); }
 
