@@ -58,7 +58,7 @@ export default function PaymentMethodsModal({ onClose }: { onClose: () => void }
 
   const inp = "w-full rounded-lg border px-3 py-2 text-sm bg-[var(--bg)] text-[var(--text)] border-[var(--border)] outline-none focus:border-[var(--accent)]";
   const ovl = "fixed inset-0 z-[120] flex items-center justify-center p-6" as const;
-  const ovlStyle = { background: "var(--bg)" };
+  const ovlStyle = { background: "var(--bg)", backdropFilter: "blur(0.5px)" };
   const card = "ui-pop desk-modal rounded-2xl border p-5 shadow-2xl bg-[var(--panel)] text-[var(--text)] border-[var(--border)]";
   const typeBadge = (t: string) => t === "UPI" ? { bg: "rgba(14,116,144,.18)", c: "#22d3ee" } : t === "LINK" ? { bg: "rgba(217,119,6,.18)", c: "#f59e0b" } : { bg: "var(--soft)", c: "var(--muted)" };
 

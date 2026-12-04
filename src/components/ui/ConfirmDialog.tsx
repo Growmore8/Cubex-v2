@@ -36,7 +36,7 @@ export function useDialog() {
 
   const node = state ? (
     <Portal>
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-6" style={{ background: "var(--bg)" }}>
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-6" style={{ background: "var(--bg)", backdropFilter: "blur(0.5px)" }}>
       <div className="ui-card ui-pop w-[380px] p-5" onClick={(e) => e.stopPropagation()}>
         {state.opts.title && <div className="mb-1 text-sm font-semibold">{state.opts.title}</div>}
         {state.opts.message && <div className="mb-4 text-xs text-[var(--muted-foreground)] whitespace-pre-line">{state.opts.message}</div>}
