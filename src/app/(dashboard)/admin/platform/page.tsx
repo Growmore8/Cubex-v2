@@ -45,6 +45,11 @@ function pnlOf(p: any, price: number, cs: number) {
 export default function AdminDeskPage() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   useEffect(() => { const t = localStorage.getItem("cubex-theme"); if (t === "light" || t === "dark") setTheme(t); }, []);
+  // Sync theme vars to :root so Portal children (rendered into document.body) inherit them.
+  useEffect(() => {
+    const vars = theme === "dark" ? ADSS_DARK : ADSS_LIGHT;
+    Object.entries(vars).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+  }, [theme]);
   function toggleTheme() { setTheme((t) => { const n = t === "dark" ? "light" : "dark"; localStorage.setItem("cubex-theme", n); return n; }); }
 
   // 2FA state for admin
