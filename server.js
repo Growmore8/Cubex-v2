@@ -337,7 +337,8 @@ function recomputeDerived(base) {
 }
 function contractFor(cat, sym) {
   if (sym === "XAGUSD") return 5000;
-  if (cat === "metals") return 100;
+  if (/^(XAU|XAG|XPT|XPD)/i.test(sym)) return 100; // metals: symbol-based, beats any DB category
+  if (cat === "metals" || cat === "commodities") return 100;
   if (cat === "crypto") return 1;
   if (cat === "stocks" || cat === "indices") return 1;
   if (cat === "energy") return 100;
