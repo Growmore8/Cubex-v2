@@ -1,5 +1,6 @@
 "use client";
 import { useState, useCallback } from "react";
+import Portal from "@/components/ui/Portal";
 
 type ConfirmOpts = { title?: string; message?: string; confirmLabel?: string; cancelLabel?: string; danger?: boolean };
 type PromptOpts = ConfirmOpts & { placeholder?: string; defaultValue?: string; password?: boolean };
@@ -34,6 +35,7 @@ export function useDialog() {
   }
 
   const node = state ? (
+    <Portal>
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 backdrop-blur-sm p-6">
       <div className="ui-card ui-pop w-[380px] p-5" onClick={(e) => e.stopPropagation()}>
         {state.opts.title && <div className="mb-1 text-sm font-semibold">{state.opts.title}</div>}
@@ -58,6 +60,7 @@ export function useDialog() {
         </div>
       </div>
     </div>
+    </Portal>
   ) : null;
 
   return { confirm, prompt, node };

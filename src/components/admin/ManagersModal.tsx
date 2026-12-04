@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import PasswordInput from "@/components/ui/PasswordInput";
+import Portal from "@/components/ui/Portal";
 import { randomConfirmWord } from "@/lib/confirmword";
 
 interface Manager {
@@ -90,6 +91,7 @@ export default function ManagersModal({ onClose }: { onClose: () => void }) {
   });
 
   return (
+    <Portal>
     <div className={ovl} onMouseDown={onClose}>
       <div className={card + " max-h-[88vh] w-[760px] overflow-hidden flex flex-col"} onMouseDown={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between">
@@ -245,5 +247,6 @@ export default function ManagersModal({ onClose }: { onClose: () => void }) {
         </div>
       )}
     </div>
+    </Portal>
   );
 }

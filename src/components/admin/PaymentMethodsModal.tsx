@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Portal from "@/components/ui/Portal";
 
 // In-desk Payment Methods manager (no page navigation). Shows ONLY the tenant's
 // own deposit methods (add / edit / delete). When the tenant is allowed to add
@@ -79,6 +80,7 @@ export default function PaymentMethodsModal({ onClose }: { onClose: () => void }
   }
 
   return (
+    <Portal>
     <div className={ovl} onMouseDown={onClose}>
       <div className={card + " w-[560px] max-w-[95vw] max-h-[88vh] overflow-auto"} onMouseDown={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between">
@@ -174,5 +176,6 @@ export default function PaymentMethodsModal({ onClose }: { onClose: () => void }
         )}
       </div>
     </div>
+    </Portal>
   );
 }
