@@ -81,7 +81,8 @@ export default function ManagersModal({ onClose }: { onClose: () => void }) {
   // /.ui-input which pull next-themes light vars (white) and broke the dark theme.
   const inp = "w-full rounded-lg border px-3 py-2 text-sm bg-[var(--bg)] text-[var(--text)] border-[var(--border)] outline-none focus:border-[var(--accent)]";
   const lab = "mb-1 block text-[11px] font-medium text-[var(--muted)]";
-  const ovl = "fixed inset-0 z-[120] flex items-center justify-center bg-black/20 p-6";
+  const ovl = "fixed inset-0 z-[120] flex items-center justify-center p-6" as const;
+  const ovlStyle = { background: "rgba(0,0,0,0.72)", backdropFilter: "blur(4px)" };
   const card = "ui-pop desk-modal rounded-2xl border p-5 shadow-2xl bg-[var(--panel)] text-[var(--text)] border-[var(--border)]";
 
   const filtered = managers.filter((m) => {
@@ -92,7 +93,7 @@ export default function ManagersModal({ onClose }: { onClose: () => void }) {
 
   return (
     <Portal>
-    <div className={ovl} onMouseDown={onClose}>
+    <div className={ovl} style={ovlStyle} onMouseDown={onClose}>
       <div className={card + " max-h-[88vh] w-[760px] overflow-hidden flex flex-col"} onMouseDown={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between">
           <div>
@@ -148,7 +149,7 @@ export default function ManagersModal({ onClose }: { onClose: () => void }) {
 
       {/* CREATE */}
       {createOpen && (
-        <div className={ovl} onMouseDown={(e) => { e.stopPropagation(); setCreateOpen(false); }}>
+        <div className={ovl} style={ovlStyle} onMouseDown={(e) => { e.stopPropagation(); setCreateOpen(false); }}>
           <div className={card + " max-h-[90vh] w-[440px] overflow-y-auto"} onMouseDown={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between"><div className="text-base font-semibold">New Manager</div><button onClick={() => setCreateOpen(false)} className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--soft)]"><i className="fa-solid fa-xmark" /></button></div>
             <div className="space-y-3">
@@ -165,7 +166,7 @@ export default function ManagersModal({ onClose }: { onClose: () => void }) {
 
       {/* EDIT */}
       {editRow && (
-        <div className={ovl} onMouseDown={(e) => { e.stopPropagation(); setEditRow(null); }}>
+        <div className={ovl} style={ovlStyle} onMouseDown={(e) => { e.stopPropagation(); setEditRow(null); }}>
           <div className={card + " w-[400px]"} onMouseDown={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between"><div className="text-base font-semibold">Edit Manager</div><button onClick={() => setEditRow(null)} className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--soft)]"><i className="fa-solid fa-xmark" /></button></div>
             <div className="space-y-3">
@@ -180,7 +181,7 @@ export default function ManagersModal({ onClose }: { onClose: () => void }) {
 
       {/* PASSWORD */}
       {pwRow && (
-        <div className={ovl} onMouseDown={(e) => { e.stopPropagation(); setPwRow(null); }}>
+        <div className={ovl} style={ovlStyle} onMouseDown={(e) => { e.stopPropagation(); setPwRow(null); }}>
           <div className={card + " w-[360px]"} onMouseDown={(e) => e.stopPropagation()}>
             <div className="mb-1 flex items-center justify-between"><div className="font-semibold">Reset Password</div><button onClick={() => setPwRow(null)} className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--soft)]"><i className="fa-solid fa-xmark" /></button></div>
             <div className="mb-3 text-xs text-[var(--muted)]">{pwRow.name} — {pwRow.email}</div>
@@ -193,7 +194,7 @@ export default function ManagersModal({ onClose }: { onClose: () => void }) {
 
       {/* PERMISSIONS */}
       {permFor && (
-        <div className={ovl} onMouseDown={(e) => { e.stopPropagation(); setPermFor(null); }}>
+        <div className={ovl} style={ovlStyle} onMouseDown={(e) => { e.stopPropagation(); setPermFor(null); }}>
           <div className={card + " max-h-[80vh] w-[500px] overflow-auto"} onMouseDown={(e) => e.stopPropagation()}>
             <div className="mb-0.5 flex items-center justify-between"><div className="text-base font-semibold">Permissions — {permFor.name}</div><button onClick={() => setPermFor(null)} className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--soft)]"><i className="fa-solid fa-xmark" /></button></div>
             <div className="mb-4 text-xs text-[var(--muted)]">Unchecked = denied. Still gated by the tenant-level permissions.</div>
@@ -215,7 +216,7 @@ export default function ManagersModal({ onClose }: { onClose: () => void }) {
 
       {/* DELETE */}
       {delRow && (
-        <div className={ovl} onMouseDown={(e) => { e.stopPropagation(); setDelRow(null); }}>
+        <div className={ovl} style={ovlStyle} onMouseDown={(e) => { e.stopPropagation(); setDelRow(null); }}>
           <div className={card + " w-[380px]"} onMouseDown={(e) => e.stopPropagation()}>
             <div className="mb-1 flex items-center justify-between"><div className="font-semibold text-red-500">Delete Manager</div><button onClick={() => setDelRow(null)} className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--soft)]"><i className="fa-solid fa-xmark" /></button></div>
             <p className="mb-1 text-sm text-[var(--muted)]">Delete <span className="font-semibold text-[var(--text)]">{delRow.name}</span> ({delRow.email})?</p>

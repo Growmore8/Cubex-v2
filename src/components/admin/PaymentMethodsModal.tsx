@@ -57,7 +57,8 @@ export default function PaymentMethodsModal({ onClose }: { onClose: () => void }
   }
 
   const inp = "w-full rounded-lg border px-3 py-2 text-sm bg-[var(--bg)] text-[var(--text)] border-[var(--border)] outline-none focus:border-[var(--accent)]";
-  const ovl = "fixed inset-0 z-[120] flex items-center justify-center bg-black/20 p-6";
+  const ovl = "fixed inset-0 z-[120] flex items-center justify-center p-6" as const;
+  const ovlStyle = { background: "rgba(0,0,0,0.72)", backdropFilter: "blur(4px)" };
   const card = "ui-pop desk-modal rounded-2xl border p-5 shadow-2xl bg-[var(--panel)] text-[var(--text)] border-[var(--border)]";
   const typeBadge = (t: string) => t === "UPI" ? { bg: "rgba(14,116,144,.18)", c: "#22d3ee" } : t === "LINK" ? { bg: "rgba(217,119,6,.18)", c: "#f59e0b" } : { bg: "var(--soft)", c: "var(--muted)" };
 
@@ -81,7 +82,7 @@ export default function PaymentMethodsModal({ onClose }: { onClose: () => void }
 
   return (
     <Portal>
-    <div className={ovl} onMouseDown={onClose}>
+    <div className={ovl} style={ovlStyle} onMouseDown={onClose}>
       <div className={card + " w-[560px] max-w-[95vw] max-h-[88vh] overflow-auto"} onMouseDown={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between">
           <div>
@@ -128,7 +129,7 @@ export default function PaymentMethodsModal({ onClose }: { onClose: () => void }
 
         {/* Edit / Add */}
         {edit && (
-          <div className={ovl} onMouseDown={() => setEdit(null)}>
+          <div className={ovl} style={ovlStyle} onMouseDown={() => setEdit(null)}>
             <div className={card + " w-[420px]"} onMouseDown={(e) => e.stopPropagation()}>
               <div className="mb-3 text-base font-semibold">{edit.id ? "Edit" : "Add"} {edit.type === "CRYPTO" ? "Crypto Wallet" : edit.type === "UPI" ? "UPI" : edit.type === "BANK" ? "Bank Transfer" : "Local Link"}</div>
               <div className="space-y-2">
@@ -163,7 +164,7 @@ export default function PaymentMethodsModal({ onClose }: { onClose: () => void }
 
         {/* Delete confirm */}
         {confirmDel && (
-          <div className={ovl} onMouseDown={() => setConfirmDel(null)}>
+          <div className={ovl} style={ovlStyle} onMouseDown={() => setConfirmDel(null)}>
             <div className={card + " w-[360px]"} onMouseDown={(e) => e.stopPropagation()}>
               <div className="mb-1 font-semibold text-red-500">Delete method?</div>
               <div className="mb-3 text-xs text-[var(--muted)]">{confirmDel.label || confirmDel.address || confirmDel.url}</div>
