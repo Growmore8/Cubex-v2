@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import Portal from "@/components/ui/Portal";
 
-type ImportType = "deposit" | "withdrawal" | "pnl" | "trades";
+type ImportType = "deposit" | "withdrawal" | "pnl" | "open_trades" | "trades";
 
 const TABS: { key: ImportType; label: string; cols: string[]; sample: string }[] = [
   {
@@ -18,10 +18,16 @@ const TABS: { key: ImportType; label: string; cols: string[]; sample: string }[]
     sample: "account_id,amount,note\n900001,150.50,Swap charges\n900002,-75.25,Commission adjustment\n",
   },
   {
+    key: "open_trades",
+    label: "Open Trades",
+    cols: ["account_id", "symbol", "type", "lots", "open_price", "sl", "tp", "open_time", "commission", "swap", "note"],
+    sample: "account_id,symbol,type,lots,open_price,sl,tp,open_time,commission,swap,note\n900001,XAUUSD,BUY,0.10,1920.50,1900.00,1950.00,2026-11-01 09:00,0,0,Migrated running trade\n900002,EURUSD,SELL,1.00,1.0850,1.0900,1.0800,2026-11-02 10:00,0,0,Migrated running trade\n",
+  },
+  {
     key: "trades",
     label: "Closed Trades",
-    cols: ["account_id", "symbol", "type", "lots", "open_price", "close_price", "open_time", "close_time", "profit", "commission", "swap", "note"],
-    sample: "account_id,symbol,type,lots,open_price,close_price,open_time,close_time,profit,commission,swap,note\n900001,XAUUSD,BUY,0.10,1920.50,1935.00,2026-11-01 09:00,2026-11-01 14:30,145.00,0,0,Migrated\n900002,EURUSD,SELL,1.00,1.0850,1.0820,2026-11-02 10:00,2026-11-02 11:00,30.00,0,-1.50,Migrated\n",
+    cols: ["account_id", "symbol", "type", "lots", "open_price", "close_price", "sl", "tp", "open_time", "close_time", "profit", "commission", "swap", "note"],
+    sample: "account_id,symbol,type,lots,open_price,close_price,sl,tp,open_time,close_time,profit,commission,swap,note\n900001,XAUUSD,BUY,0.10,1920.50,1935.00,0,0,2026-11-01 09:00,2026-11-01 14:30,145.00,0,0,Migrated\n900002,EURUSD,SELL,1.00,1.0850,1.0820,0,0,2026-11-02 10:00,2026-11-02 11:00,30.00,0,-1.50,Migrated\n",
   },
 ];
 

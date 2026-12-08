@@ -48,8 +48,8 @@ export async function POST(req: Request) {
             lots: new Prisma.Decimal(row.lots),
             openPrice: new Prisma.Decimal(row.open_price),
             closePrice: new Prisma.Decimal(row.close_price),
-            sl: new Prisma.Decimal(0),
-            tp: new Prisma.Decimal(0),
+            sl: new Prisma.Decimal(row.sl ?? 0),
+            tp: new Prisma.Decimal(row.tp ?? 0),
             pnl: new Prisma.Decimal(row.profit),
             commission: new Prisma.Decimal(row.commission ?? 0),
             swap: new Prisma.Decimal(row.swap ?? 0),
@@ -57,6 +57,24 @@ export async function POST(req: Request) {
             closeReason: "MANUAL",
             openedAt: new Date(row.open_time),
             closedAt: new Date(row.close_time),
+          },
+        });
+      } else if (type === "open_trades") {
+        const ticket = await nextTicket(tenantId);
+        await prisma.trade.create({
+          data: {
+            ticket,
+            accountId: acc.id,
+            symbol: String(row.symbol).toUpperCase(),
+            type: row.type === "SELL" ? "SELL" : "BUY",
+            lots: new Prisma.Decimal(row.lots),
+            openPrice: new Prisma.Decimal(row.open_price),
+            sl: new Prisma.Decimal(row.sl ?? 0),
+            tp: new Prisma.Decimal(row.tp ?? 0),
+            commission: new Prisma.Decimal(row.commission ?? 0),
+            swap: new Prisma.Decimal(row.swap ?? 0),
+            comment: row.note || "Bulk import",
+            openedAt: row.open_time ? new Date(row.open_time) : new Date(),
           },
         });
       } else {
