@@ -4,16 +4,36 @@ import Portal from "@/components/ui/Portal";
 
 type ImportType = "deposit" | "withdrawal" | "pnl" | "trades";
 
-const TABS: { key: ImportType; label: string; cols: string[] }[] = [
-  { key: "deposit", label: "Deposit", cols: ["account_id", "amount", "note"] },
-  { key: "withdrawal", label: "Withdrawal", cols: ["account_id", "amount", "note"] },
-  { key: "pnl", label: "PNL Adjust", cols: ["account_id", "amount", "note"] },
+const TABS: { key: ImportType; label: string; cols: string[]; sample: string }[] = [
+  {
+    key: "deposit", label: "Deposit", cols: ["account_id", "amount", "note"],
+    sample: "account_id,amount,note\n900001,500,Initial deposit\n900002,1200,Client deposit\n",
+  },
+  {
+    key: "withdrawal", label: "Withdrawal", cols: ["account_id", "amount", "note"],
+    sample: "account_id,amount,note\n900001,200,Client withdrawal\n900002,500,Withdrawal migration\n",
+  },
+  {
+    key: "pnl", label: "PNL Adjust", cols: ["account_id", "amount", "note"],
+    sample: "account_id,amount,note\n900001,150.50,Swap charges\n900002,-75.25,Commission adjustment\n",
+  },
   {
     key: "trades",
     label: "Closed Trades",
     cols: ["account_id", "symbol", "type", "lots", "open_price", "close_price", "open_time", "close_time", "profit", "commission", "swap", "note"],
+    sample: "account_id,symbol,type,lots,open_price,close_price,open_time,close_time,profit,commission,swap,note\n900001,XAUUSD,BUY,0.10,1920.50,1935.00,2026-11-01 09:00,2026-11-01 14:30,145.00,0,0,Migrated\n900002,EURUSD,SELL,1.00,1.0850,1.0820,2026-11-02 10:00,2026-11-02 11:00,30.00,0,-1.50,Migrated\n",
   },
 ];
+
+function downloadTemplate(tab: typeof TABS[0]) {
+  const blob = new Blob([tab.sample], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `bulk-${tab.key}-template.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 function parseCSV(text: string): Record<string, string>[] {
   const lines = text.split(/\r?\n/).filter((l) => l.trim());
@@ -120,10 +140,19 @@ export default function BulkImportModal({ onClose }: { onClose: () => void }) {
             ))}
           </div>
 
-          {/* Expected columns hint */}
-          <div className="mb-3 rounded-lg border border-[var(--border)] bg-[var(--soft)] px-3 py-2 text-[11px] text-[var(--muted)]">
-            <span className="font-semibold text-[var(--text)]">Required columns: </span>
-            {tabCfg.cols.join(", ")}
+          {/* Expected columns hint + template download */}
+          <div className="mb-3 flex items-start justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--soft)] px-3 py-2 text-[11px] text-[var(--muted)]">
+            <div>
+              <span className="font-semibold text-[var(--text)]">Required columns: </span>
+              {tabCfg.cols.join(", ")}
+            </div>
+            <button
+              onClick={() => downloadTemplate(tabCfg)}
+              className="shrink-0 flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1 text-[11px] font-semibold transition-colors hover:bg-[var(--bg)]"
+              style={{ color: "var(--accent)" }}
+            >
+              <i className="fa-solid fa-download" /> Template
+            </button>
           </div>
 
           {/* File upload */}
