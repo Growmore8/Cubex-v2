@@ -4,6 +4,8 @@ import Portal from "@/components/ui/Portal";
 
 type ImportType = "deposit" | "withdrawal" | "pnl" | "open_trades" | "trades";
 
+// Date format used in all templates: "30 Nov 2026, 07:35"
+// Since this contains a comma, those cells are quoted in the CSV.
 const TABS: { key: ImportType; label: string; cols: string[]; sample: string }[] = [
   {
     key: "deposit", label: "Deposit", cols: ["account_id", "amount", "note"],
@@ -21,13 +23,13 @@ const TABS: { key: ImportType; label: string; cols: string[]; sample: string }[]
     key: "open_trades",
     label: "Open Trades",
     cols: ["account_id", "symbol", "type", "lots", "open_price", "sl", "tp", "open_time", "commission", "swap", "note"],
-    sample: "account_id,symbol,type,lots,open_price,sl,tp,open_time,commission,swap,note\n900001,XAUUSD,BUY,0.10,1920.50,1900.00,1950.00,2026-11-01 09:00,0,0,Migrated running trade\n900002,EURUSD,SELL,1.00,1.0850,1.0900,1.0800,2026-11-02 10:00,0,0,Migrated running trade\n",
+    sample: `account_id,symbol,type,lots,open_price,sl,tp,open_time,commission,swap,note\n900001,XAUUSD,BUY,0.10,1920.50,1900.00,1950.00,"30 Nov 2026, 09:00",0,0,Migrated running trade\n900002,EURUSD,SELL,1.00,1.0850,1.0900,1.0800,"01 Dec 2026, 10:00",0,0,Migrated running trade\n`,
   },
   {
     key: "trades",
     label: "Closed Trades",
     cols: ["account_id", "symbol", "type", "lots", "open_price", "close_price", "sl", "tp", "open_time", "close_time", "profit", "commission", "swap", "note"],
-    sample: "account_id,symbol,type,lots,open_price,close_price,sl,tp,open_time,close_time,profit,commission,swap,note\n900001,XAUUSD,BUY,0.10,1920.50,1935.00,0,0,2026-11-01 09:00,2026-11-01 14:30,145.00,0,0,Migrated\n900002,EURUSD,SELL,1.00,1.0850,1.0820,0,0,2026-11-02 10:00,2026-11-02 11:00,30.00,0,-1.50,Migrated\n",
+    sample: `account_id,symbol,type,lots,open_price,close_price,sl,tp,open_time,close_time,profit,commission,swap,note\n900001,XAUUSD,BUY,0.10,1920.50,1935.00,0,0,"01 Nov 2026, 09:00","01 Nov 2026, 14:30",145.00,0,0,Migrated\n900002,EURUSD,SELL,1.00,1.0850,1.0820,0,0,"02 Nov 2026, 10:00","02 Nov 2026, 11:00",30.00,0,-1.50,Migrated\n`,
   },
 ];
 
@@ -41,12 +43,31 @@ function downloadTemplate(tab: typeof TABS[0]) {
   URL.revokeObjectURL(url);
 }
 
+// RFC-4180 CSV parser — handles quoted fields that contain commas (e.g. "30 Nov 2026, 07:35")
+function splitCSVLine(line: string): string[] {
+  const result: string[] = [];
+  let cur = "", inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') {
+      if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+      else inQ = !inQ;
+    } else if (c === ',' && !inQ) {
+      result.push(cur.trim()); cur = "";
+    } else {
+      cur += c;
+    }
+  }
+  result.push(cur.trim());
+  return result;
+}
+
 function parseCSV(text: string): Record<string, string>[] {
   const lines = text.split(/\r?\n/).filter((l) => l.trim());
   if (lines.length < 2) return [];
-  const headers = lines[0].split(",").map((h) => h.trim().replace(/^"|"$/g, ""));
+  const headers = splitCSVLine(lines[0]);
   return lines.slice(1).map((line) => {
-    const vals = line.split(",").map((v) => v.trim().replace(/^"|"$/g, ""));
+    const vals = splitCSVLine(line);
     const obj: Record<string, string> = {};
     headers.forEach((h, i) => { obj[h] = vals[i] ?? ""; });
     return obj;
@@ -160,6 +181,15 @@ export default function BulkImportModal({ onClose }: { onClose: () => void }) {
               <i className="fa-solid fa-download" /> Template
             </button>
           </div>
+
+          {/* Date format hint (only for trade tabs) */}
+          {(tab === "open_trades" || tab === "trades") && (
+            <div className="mb-3 rounded-lg border border-[var(--border)] bg-[var(--soft)] px-3 py-2 text-[11px] text-[var(--muted)]">
+              <i className="fa-solid fa-clock mr-1" style={{ color: "var(--accent)" }} />
+              <span className="font-semibold text-[var(--text)]">Date format: </span>
+              30 Nov 2026, 07:35 &nbsp;—&nbsp; wrap in quotes in Excel if the cell contains a comma.
+            </div>
+          )}
 
           {/* File upload */}
           <div className="mb-3 flex items-center gap-3">
