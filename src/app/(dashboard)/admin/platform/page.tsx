@@ -12,6 +12,7 @@ import RequestsPanel from "@/components/RequestsPanel";
 const KLineProChart = dynamic(() => import("@/components/ChartRouter"), { ssr: false });
 import ManagersModal from "@/components/admin/ManagersModal";
 import PaymentMethodsModal from "@/components/admin/PaymentMethodsModal";
+import BulkImportModal from "@/components/admin/BulkImportModal";
 const DeskMarketWatch = dynamic(() => import("@/components/DeskMarketWatch"), { ssr: false });
 import PasswordInput from "@/components/ui/PasswordInput";
 import CountrySelect from "@/components/ui/CountrySelect";
@@ -106,6 +107,7 @@ export default function AdminDeskPage() {
   const [managers, setManagers] = useState<any[]>([]);
   const [mgrModal, setMgrModal] = useState(false);
   const [pmModal, setPmModal] = useState(false);
+  const [bulkImport, setBulkImport] = useState(false);
   // Toolbox: show the per-tab × close mark? Off by default, toggleable (persisted).
   const [tabCloseX, setTabCloseX] = useState(false);
   useEffect(() => { try { setTabCloseX(localStorage.getItem("cubex-tabx") === "1"); } catch {} }, []);
@@ -920,6 +922,7 @@ const [selAcc, setSelAcc] = useState<any>(null);
                     {can("createClients") && dItem(() => openModal("client"), "fa-user-plus", "New Client", BUY)}
                     {!isManager && can("manageManagers") && dItem(() => { setMgrModal(true); }, "fa-users-gear", "Managers")}
                     {!isManager && dItem(() => { setPmModal(true); }, "fa-credit-card", "Payment Methods")}
+                    {!isManager && dItem(() => { setBulkImport(true); }, "fa-file-arrow-up", "Bulk Import")}
                     {!isManager && dItem(() => openModal("group"), "fa-layer-group", "Groups")}
                     {dDivider}
                     {can("sendNotifications") && dItem(() => openModal("notify"), "fa-paper-plane", "Send Notification", GOLD)}
@@ -2606,6 +2609,7 @@ const [selAcc, setSelAcc] = useState<any>(null);
 
       {mgrModal && <ManagersModal onClose={() => { setMgrModal(false); loadAll(); }} />}
       {pmModal && <PaymentMethodsModal onClose={() => setPmModal(false)} />}
+      {bulkImport && <BulkImportModal onClose={() => setBulkImport(false)} />}
 
       {/* Admin 2FA setup / disable modal */}
       {adminTotpModal && (
