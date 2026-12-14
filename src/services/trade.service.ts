@@ -66,7 +66,7 @@ export async function nextTicket(tenantId: string): Promise<bigint> {
   }
 }
 
-export async function assertMargin(account: any, newTrade: { symbol: string; type: "BUY" | "SELL"; lots: number }, price: number, prefetchedTrades?: any[], prefetchedFxRate?: number) {
+export async function assertMargin(account: any, newTrade: { symbol: string; type: "BUY" | "SELL"; lots: number }, price: number, prefetchedTrades?: any[], prefetchedFxRate?: number, byAdmin = false) {
   const lev = account.leverage || 100;
   const existing = prefetchedTrades ?? await prisma.trade.findMany({ where: { accountId: account.id } });
   const priceMap: Record<string, number> = { [newTrade.symbol]: price };
@@ -76,7 +76,7 @@ export async function assertMargin(account: any, newTrade: { symbol: string; typ
   missing.forEach((s, i) => { priceMap[s] = fetched[i] ?? Number(existing.find((t) => t.symbol === s)?.openPrice ?? 0); });
   let floating = 0;
   for (const t of existing) floating += pnlFor(t.symbol, t.type as any, Number(t.openPrice), priceMap[t.symbol], Number(t.lots));
-  if (Number(account.credit) > 0 && account.creditSettleTo && new Date(account.creditSettleTo) < new Date()) {
+  if (!byAdmin && Number(account.credit) > 0 && account.creditSettleTo && new Date(account.creditSettleTo) < new Date()) {
     throw new Error("Trading suspended — please clear your outstanding credit before resuming.");
   }
   const balance = Number(account.deposit) + Number(account.pnl) - Number(account.withdrawal);

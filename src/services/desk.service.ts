@@ -119,8 +119,8 @@ export async function manualTrade(s: any, input: any) {
   const openPrice = (input.openPrice != null && Number(input.openPrice) > 0) ? Number(input.openPrice) : defaultPx;
   const live = liveAsk ?? livePrice;
   if (openPrice == null) throw new Error("No price for " + input.symbol);
-  // Same margin rule as the client: free margin must cover this trade.
-  await assertMargin(acc, { symbol: input.symbol, type: input.type, lots: Number(input.lots) }, live ?? openPrice);
+  // Same margin rule as the client but admin bypasses the credit-outstanding suspension.
+  await assertMargin(acc, { symbol: input.symbol, type: input.type, lots: Number(input.lots) }, live ?? openPrice, undefined, undefined, true);
   const openedAt = input.openedAt ? new Date(input.openedAt) : undefined;
   let t: any;
   for (let attempt = 0; attempt < 3; attempt++) {
