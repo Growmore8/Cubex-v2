@@ -676,7 +676,10 @@ function connectKraken() {
             // applyPrice's preferred-feed guard prevents KR from overriding TD/MV prices.
             state[sym].realAt = Date.now();
           }
-          applyPrice(sym, bid, "KR");
+          // Use mid price (bid+ask)/2 as reference so displayed price matches TradingView.
+          // Using bid alone causes ~$0.5-1 mismatch on XAUUSD vs TradingView mid price.
+          const mid = spreadOk ? (bid + ask) / 2 : bid;
+          applyPrice(sym, mid, "KR");
         }
       }
     } catch (e) {}
